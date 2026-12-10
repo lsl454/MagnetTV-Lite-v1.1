@@ -155,7 +155,12 @@ public final class LanWebServer {
                 if (url.isEmpty()) {
                     resp.put("ok", false);
                     resp.put("error", "链接不能为空");
-                } else if ("POST".equals(method) && "/api/tuning".equals(path)) {
+                } else {
+                    controller.requestPlayFromAnyThread(url, fileIdx);
+                    resp.put("ok", true);
+                }
+                writeResponse(out, "200 OK", "application/json; charset=utf-8", resp.toString().getBytes(StandardCharsets.UTF_8));
+            } else if ("POST".equals(method) && "/api/tuning".equals(path)) {
                 JSONObject req = new JSONObject(bodyStr.isEmpty() ? "{}" : bodyStr);
                 int connLim = req.optInt("connectionsLimit", 110);
                 boolean ipv6 = req.optBoolean("enableIpv6", false);
@@ -164,11 +169,6 @@ public final class LanWebServer {
                 boolean ok = controller.getDaemon().applyLiveTuning(connLim, ipv6, enc, upKb);
                 JSONObject resp = new JSONObject();
                 resp.put("ok", ok);
-                writeResponse(out, "200 OK", "application/json; charset=utf-8", resp.toString().getBytes(StandardCharsets.UTF_8));
-            } else {
-                    controller.requestPlayFromAnyThread(url, fileIdx);
-                    resp.put("ok", true);
-                }
                 writeResponse(out, "200 OK", "application/json; charset=utf-8", resp.toString().getBytes(StandardCharsets.UTF_8));
             } else if ("POST".equals(method) && "/api/control".equals(path)) {
                 JSONObject req = new JSONObject(bodyStr.isEmpty() ? "{}" : bodyStr);
